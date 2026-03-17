@@ -329,7 +329,608 @@
   </div>
 
   <script>
-    // DATA, ENGINE, AND LOGIC ADDED IN SUBSEQUENT TASKS
+// ============================================================
+// DATA
+// ============================================================
+
+const TEAMS = {
+  // EAST
+  'duke':          { name: 'Duke',           flash: 99.61, seed: 1,  region: 'East',    originalSeed: 1  },
+  'uconn':         { name: 'UCONN',          flash: 95.38, seed: 2,  region: 'East',    originalSeed: 2  },
+  'mich-state':    { name: 'Michigan State', flash: 95.14, seed: 3,  region: 'East',    originalSeed: 3  },
+  'kansas':        { name: 'Kansas',         flash: 93.35, seed: 4,  region: 'East',    originalSeed: 4  },
+  'st-johns':      { name: "St. John's",     flash: 94.27, seed: 5,  region: 'East',    originalSeed: 5  },
+  'louisville':    { name: 'Louisville',     flash: 94.39, seed: 6,  region: 'East',    originalSeed: 6  },
+  'ucla':          { name: 'UCLA',           flash: 92.10, seed: 7,  region: 'East',    originalSeed: 7  },
+  'ohio-state':    { name: 'Ohio State',     flash: 92.34, seed: 8,  region: 'East',    originalSeed: 8  },
+  'tcu':           { name: 'TCU',            flash: 88.95, seed: 9,  region: 'East',    originalSeed: 9  },
+  'ucf':           { name: 'UCF',            flash: 87.49, seed: 10, region: 'East',    originalSeed: 10 },
+  's-florida':     { name: 'South Florida',  flash: 88.29, seed: 11, region: 'East',    originalSeed: 11 },
+  'n-iowa':        { name: 'Northern Iowa',  flash: 85.26, seed: 12, region: 'East',    originalSeed: 12 },
+  'cal-baptist':   { name: 'Cal Baptist',    flash: 80.62, seed: 13, region: 'East',    originalSeed: 13 },
+  'nd-state':      { name: 'ND State',       flash: 79.60, seed: 14, region: 'East',    originalSeed: 14 },
+  'furman':        { name: 'Furman',         flash: 72.31, seed: 15, region: 'East',    originalSeed: 15 },
+  'siena':         { name: 'Siena',          flash: 72.10, seed: 16, region: 'East',    originalSeed: 16 },
+  // SOUTH
+  'florida':       { name: 'Florida',        flash: 97.63, seed: 1,  region: 'South',   originalSeed: 1  },
+  'houston':       { name: 'Houston',        flash: 97.72, seed: 2,  region: 'South',   originalSeed: 2  },
+  'illinois':      { name: 'Illinois',       flash: 96.91, seed: 3,  region: 'South',   originalSeed: 3  },
+  'nebraska':      { name: 'Nebraska',       flash: 94.01, seed: 4,  region: 'South',   originalSeed: 4  },
+  'vanderbilt':    { name: 'Vanderbilt',     flash: 94.82, seed: 5,  region: 'South',   originalSeed: 5  },
+  'unc':           { name: 'North Carolina', flash: 91.76, seed: 6,  region: 'South',   originalSeed: 6  },
+  'st-marys':      { name: "St. Mary's",     flash: 92.46, seed: 7,  region: 'South',   originalSeed: 7  },
+  'clemson':       { name: 'Clemson',        flash: 91.12, seed: 8,  region: 'South',   originalSeed: 8  },
+  'iowa':          { name: 'Iowa',           flash: 92.09, seed: 9,  region: 'South',   originalSeed: 9  },
+  'texas-am':      { name: 'Texas A&M',      flash: 90.34, seed: 10, region: 'South',   originalSeed: 10 },
+  'vcu':           { name: 'VCU',            flash: 88.91, seed: 11, region: 'South',   originalSeed: 11 },
+  'mcneese':       { name: 'McNeese State',  flash: 86.07, seed: 12, region: 'South',   originalSeed: 12 },
+  'troy':          { name: 'Troy',           flash: 76.90, seed: 13, region: 'South',   originalSeed: 13 },
+  'penn':          { name: 'Penn',           flash: 76.01, seed: 14, region: 'South',   originalSeed: 14 },
+  'idaho':         { name: 'Idaho',          flash: 76.52, seed: 15, region: 'South',   originalSeed: 15 },
+  // South seed 16 = XS winner (resolved at runtime via playInResults)
+  // WEST
+  'arizona':       { name: 'Arizona',        flash: 98.81, seed: 1,  region: 'West',    originalSeed: 1  },
+  'purdue':        { name: 'Purdue',         flash: 96.53, seed: 2,  region: 'West',    originalSeed: 2  },
+  'gonzaga':       { name: 'Gonzaga',        flash: 95.69, seed: 3,  region: 'West',    originalSeed: 3  },
+  'arkansas':      { name: 'Arkansas',       flash: 94.12, seed: 4,  region: 'West',    originalSeed: 4  },
+  'wisconsin':     { name: 'Wisconsin',      flash: 93.08, seed: 5,  region: 'West',    originalSeed: 5  },
+  'byu':           { name: 'BYU',            flash: 92.57, seed: 6,  region: 'West',    originalSeed: 6  },
+  'miami':         { name: 'Miami',          flash: 90.93, seed: 7,  region: 'West',    originalSeed: 7  },
+  'villanova':     { name: 'Villanova',      flash: 90.67, seed: 8,  region: 'West',    originalSeed: 8  },
+  'utah-state':    { name: 'Utah State',     flash: 91.38, seed: 9,  region: 'West',    originalSeed: 9  },
+  'missouri':      { name: 'Missouri',       flash: 88.65, seed: 10, region: 'West',    originalSeed: 10 },
+  // West seed 11 = XW winner (resolved at runtime)
+  'high-point':    { name: 'High Point',     flash: 83.56, seed: 12, region: 'West',    originalSeed: 12 },
+  'hawaii':        { name: 'Hawaii',         flash: 60.82, seed: 13, region: 'West',    originalSeed: 13 },
+  'kennesaw':      { name: 'Kennesaw State', flash: 76.13, seed: 14, region: 'West',    originalSeed: 14 },
+  'queens':        { name: 'Queens',         flash: 72.10, seed: 15, region: 'West',    originalSeed: 15 },
+  'liu':           { name: 'LIU Brooklyn',   flash: 69.15, seed: 16, region: 'West',    originalSeed: 16 },
+  // MIDWEST
+  'michigan':      { name: 'Michigan',       flash: 98.95, seed: 1,  region: 'Midwest', originalSeed: 1  },
+  'iowa-state':    { name: 'Iowa State',     flash: 97.03, seed: 2,  region: 'Midwest', originalSeed: 2  },
+  'virginia':      { name: 'Virginia',       flash: 94.38, seed: 3,  region: 'Midwest', originalSeed: 3  },
+  'alabama':       { name: 'Alabama',        flash: 94.22, seed: 4,  region: 'Midwest', originalSeed: 4  },
+  'texas-tech':    { name: 'Texas Tech',     flash: 93.77, seed: 5,  region: 'Midwest', originalSeed: 5  },
+  'tennessee':     { name: 'Tennessee',      flash: 94.52, seed: 6,  region: 'Midwest', originalSeed: 6  },
+  'kentucky':      { name: 'Kentucky',       flash: 92.17, seed: 7,  region: 'Midwest', originalSeed: 7  },
+  'georgia':       { name: 'Georgia',        flash: 91.09, seed: 8,  region: 'Midwest', originalSeed: 8  },
+  'st-louis':      { name: 'St. Louis',      flash: 90.26, seed: 9,  region: 'Midwest', originalSeed: 9  },
+  'santa-clara':   { name: 'Santa Clara',    flash: 90.17, seed: 10, region: 'Midwest', originalSeed: 10 },
+  // Midwest seed 11 = XM1 winner, seed 16 = XM2 winner (resolved at runtime)
+  'akron':         { name: 'Akron',          flash: 85.73, seed: 12, region: 'Midwest', originalSeed: 12 },
+  'hofstra':       { name: 'Hofstra',        flash: 82.51, seed: 13, region: 'Midwest', originalSeed: 13 },
+  'wright-state':  { name: 'Wright State',   flash: 77.45, seed: 14, region: 'Midwest', originalSeed: 14 },
+  'tn-state':      { name: 'TN State',       flash: 72.97, seed: 15, region: 'Midwest', originalSeed: 15 },
+  // PLAY-IN TEAMS
+  'nc-state':      { name: 'NC State',       flash: 90.56, seed: 11, region: 'West',    originalSeed: 11 },
+  'texas':         { name: 'Texas',          flash: 90.03, seed: 11, region: 'West',    originalSeed: 11 },
+  'miami-oh':      { name: 'Miami (OH)',     flash: 83.20, seed: 11, region: 'Midwest', originalSeed: 11 },
+  'smu':           { name: 'SMU',            flash: 89.76, seed: 11, region: 'Midwest', originalSeed: 11 },
+  'umbc':          { name: 'UMBC',           flash: 72.34, seed: 16, region: 'Midwest', originalSeed: 16 },
+  'howard':        { name: 'Howard',         flash: 70.95, seed: 16, region: 'Midwest', originalSeed: 16 },
+  'lehigh':        { name: 'Lehigh',         flash: 64.04, seed: 16, region: 'South',   originalSeed: 16 },
+  'prairie-view':  { name: 'Prairie View',   flash: 62.98, seed: 16, region: 'South',   originalSeed: 16 },
+};
+
+// Play-in games: winner fills a slot in the main bracket
+const PLAY_IN = [
+  { id: 'XW',  teamA: 'nc-state',    teamB: 'texas',        feedsRegion: 'West',    feedsSeed: 11 },
+  { id: 'XM1', teamA: 'miami-oh',    teamB: 'smu',          feedsRegion: 'Midwest', feedsSeed: 11 },
+  { id: 'XM2', teamA: 'umbc',        teamB: 'howard',       feedsRegion: 'Midwest', feedsSeed: 16 },
+  { id: 'XS',  teamA: 'lehigh',      teamB: 'prairie-view', feedsRegion: 'South',   feedsSeed: 16 },
+];
+
+// R1 matchups per region: [higherSeed, lowerSeed] (lower seed number = better team)
+const REGION_MATCHUPS = [
+  [1,16], [2,15], [3,14], [4,13], [5,12], [6,11], [7,10], [8,9]
+];
+
+const REGIONS = ['East', 'South', 'West', 'Midwest'];
+
+// ============================================================
+// SIMULATION ENGINE
+// (Exact replication of Excel ROBOFLASH RANDBETWEEN formula)
+// ============================================================
+
+function simulateGame(flashA, flashB) {
+  const noiseA = flashA * (1 + (Math.floor(Math.random() * 11) - 5) / 500);
+  const noiseB = flashB * (1 + (Math.floor(Math.random() * 11) - 5) / 500);
+  return noiseA >= noiseB ? 'A' : 'B';
+}
+
+function isUpset(winnerOriginalSeed, loserOriginalSeed) {
+  return winnerOriginalSeed > loserOriginalSeed;
+}
+
+function getTeamBySeed(region, seed, playInResults) {
+  const playInSlot = PLAY_IN.find(p => p.feedsRegion === region && p.feedsSeed === seed);
+  if (playInSlot) return playInResults[playInSlot.id] || null;
+  return Object.keys(TEAMS).find(id => TEAMS[id].region === region && TEAMS[id].seed === seed) || null;
+}
+
+// ============================================================
+// BRACKET STATE
+// ============================================================
+
+let state = {
+  playInResults: {},
+  roundResults: { East: [], South: [], West: [], Midwest: [] },
+  finalFour: [],
+  finalFourResults: [],
+  champion: null,
+  upsets: [],
+};
+
+function resetState() {
+  state = {
+    playInResults: {},
+    roundResults: { East: [], South: [], West: [], Midwest: [] },
+    finalFour: [],
+    finalFourResults: [],
+    champion: null,
+    upsets: [],
+  };
+}
+
+function simPlayIn() {
+  for (const game of PLAY_IN) {
+    const teamA = TEAMS[game.teamA];
+    const teamB = TEAMS[game.teamB];
+    const result = simulateGame(teamA.flash, teamB.flash);
+    const winnerId = result === 'A' ? game.teamA : game.teamB;
+    const loserId  = result === 'A' ? game.teamB : game.teamA;
+    state.playInResults[game.id] = winnerId;
+    if (isUpset(TEAMS[winnerId].originalSeed, TEAMS[loserId].originalSeed)) {
+      state.upsets.push({ winner: winnerId, loser: loserId, round: 'First Four', region: TEAMS[winnerId].region });
+    }
+  }
+}
+
+function simRegionRound(region, roundIndex) {
+  let contestants;
+  if (roundIndex === 0) {
+    contestants = REGION_MATCHUPS.map(([seedA, seedB]) => [
+      getTeamBySeed(region, seedA, state.playInResults),
+      getTeamBySeed(region, seedB, state.playInResults),
+    ]);
+  } else {
+    const prev = state.roundResults[region][roundIndex - 1];
+    contestants = [];
+    for (let i = 0; i < prev.length; i += 2) {
+      contestants.push([prev[i], prev[i + 1]]);
+    }
+  }
+
+  const winners = [];
+  for (const [idA, idB] of contestants) {
+    if (!idA || !idB) { winners.push(idA || idB); continue; }
+    const tA = TEAMS[idA], tB = TEAMS[idB];
+    const result = simulateGame(tA.flash, tB.flash);
+    const winnerId = result === 'A' ? idA : idB;
+    const loserId  = result === 'A' ? idB : idA;
+    winners.push(winnerId);
+    const roundName = ['Round 1', 'Round 2', 'Sweet 16', 'Elite 8'][roundIndex];
+    if (isUpset(TEAMS[winnerId].originalSeed, TEAMS[loserId].originalSeed)) {
+      state.upsets.push({ winner: winnerId, loser: loserId, round: roundName, region });
+    }
+  }
+  state.roundResults[region][roundIndex] = winners;
+  return winners;
+}
+
+function simFinalFour() {
+  const [east, south, west, midwest] = REGIONS.map(r => {
+    const rounds = state.roundResults[r];
+    return rounds[rounds.length - 1][0];
+  });
+  state.finalFour = [east, south, west, midwest];
+
+  const r1 = simulateGame(TEAMS[east].flash, TEAMS[west].flash);
+  const s1winner = r1 === 'A' ? east : west;
+  const s1loser  = r1 === 'A' ? west : east;
+  if (isUpset(TEAMS[s1winner].originalSeed, TEAMS[s1loser].originalSeed)) {
+    state.upsets.push({ winner: s1winner, loser: s1loser, round: 'Final Four', region: 'East/West' });
+  }
+
+  const r2 = simulateGame(TEAMS[south].flash, TEAMS[midwest].flash);
+  const s2winner = r2 === 'A' ? south : midwest;
+  const s2loser  = r2 === 'A' ? midwest : south;
+  if (isUpset(TEAMS[s2winner].originalSeed, TEAMS[s2loser].originalSeed)) {
+    state.upsets.push({ winner: s2winner, loser: s2loser, round: 'Final Four', region: 'South/Midwest' });
+  }
+
+  state.finalFourResults = [s1winner, s2winner];
+
+  const cr = simulateGame(TEAMS[s1winner].flash, TEAMS[s2winner].flash);
+  state.champion = cr === 'A' ? s1winner : s2winner;
+  const champLoser = cr === 'A' ? s2winner : s1winner;
+  if (isUpset(TEAMS[state.champion].originalSeed, TEAMS[champLoser].originalSeed)) {
+    state.upsets.push({ winner: state.champion, loser: champLoser, round: 'Championship', region: '' });
+  }
+}
+
+// ============================================================
+// DOM UPDATE HELPERS
+// ============================================================
+
+function updateCell(cellId, teamId, cellState) {
+  const el = document.getElementById(cellId);
+  if (!el) return;
+  el.className = `team team-${cellState}`;
+  el.dataset.teamId = teamId || '';
+  const team = teamId ? TEAMS[teamId] : null;
+  el.innerHTML = `
+    <span class="sd">${team ? team.seed : ''}</span>
+    <span class="nm">${team ? team.name : '—'}</span>
+  `;
+}
+
+function setRoundPill(roundKey, pillState) {
+  const el = document.querySelector(`[data-round="${roundKey}"]`);
+  if (!el) return;
+  el.className = `round-pill pill-${pillState}`;
+}
+
+function addUpsetToBanner(upsetObj) {
+  const banner = document.getElementById('upsetBanner');
+  banner.classList.add('visible');
+  const badge = document.createElement('span');
+  badge.className = 'upset-badge';
+  badge.textContent = 'UPSET';
+  const text = document.createElement('span');
+  text.className = 'upset-text';
+  const w = TEAMS[upsetObj.winner];
+  const l = TEAMS[upsetObj.loser];
+  text.innerHTML = `🚨 <strong>${w.name}</strong> (${w.originalSeed}) eliminated <strong>${l.name}</strong> (${l.originalSeed}) — ${upsetObj.round}`;
+  banner.appendChild(badge);
+  banner.appendChild(text);
+}
+
+const delay = ms => new Promise(res => setTimeout(res, ms));
+
+// ============================================================
+// BRACKET RENDERING
+// ============================================================
+
+function makeTeamCell(teamId, cellState, showFlash) {
+  const div = document.createElement('div');
+  div.className = `team team-${cellState}`;
+  if (teamId) div.dataset.teamId = teamId;
+  const team = teamId ? TEAMS[teamId] : null;
+  div.innerHTML = `
+    <span class="sd">${team ? team.seed : ''}</span>
+    <span class="nm">${team ? team.name : '—'}</span>
+    ${showFlash && team ? `<span class="fs">${team.flash.toFixed(1)}</span>` : ''}
+  `;
+  return div;
+}
+
+function makeSep() {
+  const d = document.createElement('div');
+  d.className = 'matchup-sep';
+  return d;
+}
+
+function buildCenterDOM() {
+  const col = document.createElement('div');
+  col.className = 'center-col';
+  col.innerHTML = `
+    <div class="ff-label">Final Four</div>
+    <div class="ff-team empty" id="ff-east">—</div>
+    <div class="ff-team empty" id="ff-south">—</div>
+    <div class="champ-box" id="champBox">
+      <span class="champ-trophy">🏆</span>
+      <div class="champ-label">Champion</div>
+      <div class="champ-name" id="champName">???</div>
+    </div>
+    <div class="ff-team empty" id="ff-west">—</div>
+    <div class="ff-team empty" id="ff-midwest">—</div>
+  `;
+  return col;
+}
+
+function buildRegionDOM(region, mirrored) {
+  const wrapper = document.createElement('div');
+
+  const label = document.createElement('div');
+  label.className = 'region-label';
+  if (mirrored) label.style.direction = 'ltr';
+  label.textContent = `🏀 ${region} Region`;
+  wrapper.appendChild(label);
+
+  const regionDiv = document.createElement('div');
+  regionDiv.className = 'region';
+  regionDiv.id = `region-${region}`;
+  if (mirrored) regionDiv.style.flexDirection = 'row-reverse';
+
+  // R1 column: 8 matchups with FLASH stats shown
+  const r1Col = document.createElement('div');
+  r1Col.className = 'round-col';
+  r1Col.id = `col-${region}-r1`;
+  const r1Hdr = document.createElement('div');
+  r1Hdr.className = 'round-hdr';
+  r1Hdr.textContent = 'Round 1';
+  r1Col.appendChild(r1Hdr);
+  const r1Games = document.createElement('div');
+  r1Games.className = 'games';
+
+  REGION_MATCHUPS.forEach(([seedA, seedB], i) => {
+    if (i > 0) r1Games.appendChild(makeSep());
+    const idA = getTeamBySeed(region, seedA, state.playInResults);
+    const idB = getTeamBySeed(region, seedB, state.playInResults);
+    const ca = makeTeamCell(idA, 'pending', true);
+    ca.id = `cell-${region}-r1-${i}-a`;
+    r1Games.appendChild(ca);
+    const cb = makeTeamCell(idB, idB ? 'pending' : 'empty', true);
+    cb.id = `cell-${region}-r1-${i}-b`;
+    r1Games.appendChild(cb);
+  });
+
+  r1Col.appendChild(r1Games);
+  regionDiv.appendChild(r1Col);
+
+  // R2 through E8: empty slots
+  const roundLabels = ['Round 2', 'Sweet 16', 'Elite 8'];
+  [1, 2, 3].forEach((ri) => {
+    const gamesCount = [4, 2, 1][ri - 1];
+    const colKey = `r${ri + 1}`;
+    const col = document.createElement('div');
+    col.className = 'round-col';
+    col.id = `col-${region}-${colKey}`;
+    const hdr = document.createElement('div');
+    hdr.className = 'round-hdr';
+    hdr.textContent = roundLabels[ri - 1];
+    col.appendChild(hdr);
+    const games = document.createElement('div');
+    games.className = 'games';
+
+    for (let i = 0; i < gamesCount; i++) {
+      const spacerTop = document.createElement('div');
+      spacerTop.style.flex = '1'; // distribute matchups evenly vertically
+      games.appendChild(spacerTop);
+      if (i > 0) games.appendChild(makeSep());
+      const ca = makeTeamCell(null, 'empty', false);
+      ca.id = `cell-${region}-${colKey}-${i}-a`;
+      games.appendChild(ca);
+      const cb = makeTeamCell(null, 'empty', false);
+      cb.id = `cell-${region}-${colKey}-${i}-b`;
+      games.appendChild(cb);
+    }
+    col.appendChild(games);
+    regionDiv.appendChild(col);
+  });
+
+  wrapper.appendChild(regionDiv);
+  return wrapper;
+}
+
+function buildBracketDOM() {
+  const wrap = document.getElementById('bracketWrap');
+  wrap.innerHTML = '';
+
+  // LEFT HALF: East (top) + Midwest (bottom)
+  const leftHalf = document.createElement('div');
+  leftHalf.className = 'half';
+  leftHalf.id = 'half-left';
+  leftHalf.appendChild(buildRegionDOM('East',    false));
+  leftHalf.appendChild(buildRegionDOM('Midwest', false));
+  wrap.appendChild(leftHalf);
+
+  // CENTER: Final Four + Champion
+  wrap.appendChild(buildCenterDOM());
+
+  // RIGHT HALF: South (top) + West (bottom) — mirrored
+  const rightHalf = document.createElement('div');
+  rightHalf.className = 'half';
+  rightHalf.id = 'half-right';
+  rightHalf.style.direction = 'rtl';
+  rightHalf.appendChild(buildRegionDOM('South', true));
+  rightHalf.appendChild(buildRegionDOM('West',  true));
+  wrap.appendChild(rightHalf);
+}
+
+// Initialize bracket on page load
+buildBracketDOM();
+
+// ============================================================
+// ANIMATION ENGINE
+// ============================================================
+
+let cancelled = false;
+
+async function runAnimation() {
+  cancelled = false;
+  resetState();
+
+  document.getElementById('progressBar').classList.add('visible');
+  const banner = document.getElementById('upsetBanner');
+  banner.classList.remove('visible');
+  banner.innerHTML = '';
+
+  buildBracketDOM();
+  document.getElementById('btnRun').textContent = '⚡ Simulating...';
+
+  // --- FIRST FOUR ---
+  setRoundPill('firstfour', 'active');
+  simPlayIn();
+
+  // Update play-in slots in R1
+  // Map: play-in ID → {region, matchupIdx (0-based in REGION_MATCHUPS), slot a/b}
+  // REGION_MATCHUPS: [1v16, 2v15, 3v14, 4v13, 5v12, 6v11, 7v10, 8v9]
+  // West 11-seed feeds into 6v11 matchup (index 5), slot b
+  // Midwest 11-seed feeds into 6v11 matchup (index 5), slot b
+  // Midwest 16-seed feeds into 1v16 matchup (index 0), slot b
+  // South 16-seed feeds into 1v16 matchup (index 0), slot b
+  const playInSlotMap = {
+    'XW':  { region: 'West',    matchupIdx: 5, slot: 'b' },
+    'XM1': { region: 'Midwest', matchupIdx: 5, slot: 'b' },
+    'XM2': { region: 'Midwest', matchupIdx: 0, slot: 'b' },
+    'XS':  { region: 'South',   matchupIdx: 0, slot: 'b' },
+  };
+  for (const [playInId, slotInfo] of Object.entries(playInSlotMap)) {
+    const winnerId = state.playInResults[playInId];
+    if (winnerId) {
+      updateCell(`cell-${slotInfo.region}-r1-${slotInfo.matchupIdx}-${slotInfo.slot}`, winnerId, 'winner');
+    }
+  }
+  state.upsets.filter(u => u.round === 'First Four').forEach(addUpsetToBanner);
+  await delay(300);
+  if (cancelled) return;
+  setRoundPill('firstfour', 'done');
+
+  // --- ROUNDS 1-4 ---
+  const roundConfig = [
+    { key: 'r1',  roundIdx: 0, stagger: 150, endPause: 600 },
+    { key: 'r2',  roundIdx: 1, stagger: 200, endPause: 600 },
+    { key: 's16', roundIdx: 2, stagger: 300, endPause: 800 },
+    { key: 'e8',  roundIdx: 3, stagger: 400, endPause: 800 },
+  ];
+  const roundNames = ['Round 1', 'Round 2', 'Sweet 16', 'Elite 8'];
+  const colKeys    = ['r1', 'r2', 'r3', 'r4'];
+
+  for (const { key, roundIdx, stagger, endPause } of roundConfig) {
+    setRoundPill(key, 'active');
+
+    // Simulate all regions for this round
+    for (const region of REGIONS) {
+      simRegionRound(region, roundIdx);
+    }
+
+    const gamesPerRegion = [8, 4, 2, 1][roundIdx];
+    const colKey = colKeys[roundIdx];
+    const nextColKey = colKeys[roundIdx + 1];
+
+    for (let gameIdx = 0; gameIdx < gamesPerRegion; gameIdx++) {
+      if (cancelled) return;
+
+      for (const region of REGIONS) {
+        const winner = state.roundResults[region][roundIdx][gameIdx];
+        if (!winner) continue;
+
+        // Get the two contestants for this game
+        let idA, idB;
+        if (roundIdx === 0) {
+          const [sA, sB] = REGION_MATCHUPS[gameIdx];
+          idA = getTeamBySeed(region, sA, state.playInResults);
+          idB = getTeamBySeed(region, sB, state.playInResults);
+        } else {
+          const prev = state.roundResults[region][roundIdx - 1];
+          idA = prev[gameIdx * 2];
+          idB = prev[gameIdx * 2 + 1];
+        }
+        const loser = winner === idA ? idB : idA;
+        const roundName = roundNames[roundIdx];
+
+        // Check for upset
+        const upsetObj = state.upsets.find(u =>
+          u.winner === winner && u.loser === loser && u.round === roundName && u.region === region
+        );
+        const winnerState = upsetObj ? 'upset' : 'winner';
+
+        if (roundIdx === 0) {
+          // Update existing R1 cells
+          updateCell(`cell-${region}-r1-${gameIdx}-a`, idA, idA === winner ? winnerState : 'loser');
+          updateCell(`cell-${region}-r1-${gameIdx}-b`, idB, idB === winner ? winnerState : 'loser');
+        } else {
+          // Update current round cells
+          updateCell(`cell-${region}-${colKey}-${gameIdx}-a`, idA, idA === winner ? winnerState : 'loser');
+          updateCell(`cell-${region}-${colKey}-${gameIdx}-b`, idB, idB === winner ? winnerState : 'loser');
+        }
+
+        if (upsetObj) addUpsetToBanner(upsetObj);
+
+        // Advance winner to next round slot
+        if (roundIdx < 3 && nextColKey) {
+          const nextMatchupIdx = Math.floor(gameIdx / 2);
+          const nextSlot = gameIdx % 2 === 0 ? 'a' : 'b';
+          updateCell(`cell-${region}-${nextColKey}-${nextMatchupIdx}-${nextSlot}`, winner, 'pending');
+        }
+      }
+
+      await delay(stagger);
+      if (cancelled) return;
+    }
+
+    await delay(endPause);
+    if (cancelled) return;
+    setRoundPill(key, 'done');
+  }
+
+  // --- FINAL FOUR ---
+  setRoundPill('f4', 'active');
+  simFinalFour();
+
+  const [east, south, west, midwest] = REGIONS.map(r => state.roundResults[r][3][0]);
+
+  await delay(600);
+  if (cancelled) return;
+
+  const ffEast    = document.getElementById('ff-east');
+  const ffSouth   = document.getElementById('ff-south');
+  const ffWest    = document.getElementById('ff-west');
+  const ffMidwest = document.getElementById('ff-midwest');
+
+  ffEast.classList.remove('empty');    ffEast.textContent    = TEAMS[east].name;    ffEast.dataset.teamId    = east;
+  ffSouth.classList.remove('empty');   ffSouth.textContent   = TEAMS[south].name;   ffSouth.dataset.teamId   = south;
+  ffWest.classList.remove('empty');    ffWest.textContent    = TEAMS[west].name;     ffWest.dataset.teamId    = west;
+  ffMidwest.classList.remove('empty'); ffMidwest.textContent = TEAMS[midwest].name; ffMidwest.dataset.teamId = midwest;
+
+  state.upsets.filter(u => u.round === 'Final Four').forEach(addUpsetToBanner);
+
+  await delay(1000);
+  if (cancelled) return;
+
+  // Dim Final Four losers
+  const [semi1, semi2] = state.finalFourResults;
+  [ffEast, ffSouth, ffWest, ffMidwest].forEach(el => {
+    if (el.dataset.teamId !== semi1 && el.dataset.teamId !== semi2) {
+      el.style.opacity = '0.3';
+    }
+  });
+
+  await delay(800);
+  if (cancelled) return;
+  setRoundPill('f4', 'done');
+
+  // --- CHAMPIONSHIP ---
+  setRoundPill('champ', 'active');
+  await delay(800);
+  if (cancelled) return;
+
+  document.getElementById('champName').textContent = TEAMS[state.champion].name;
+  document.getElementById('champBox').classList.add('revealed');
+  state.upsets.filter(u => u.round === 'Championship').forEach(addUpsetToBanner);
+
+  setRoundPill('champ', 'done');
+  document.getElementById('btnRun').textContent = '⚡ Run Simulation';
+}
+
+// ============================================================
+// CONTROLS
+// ============================================================
+
+document.getElementById('btnRun').addEventListener('click', () => {
+  cancelled = true;
+  setTimeout(() => runAnimation(), 50);
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  cancelled = true;
+  resetState();
+  buildBracketDOM();
+  document.getElementById('progressBar').classList.remove('visible');
+  const banner = document.getElementById('upsetBanner');
+  banner.classList.remove('visible');
+  banner.innerHTML = '';
+  document.getElementById('btnRun').textContent = '⚡ Run Simulation';
+  document.querySelectorAll('.round-pill').forEach(el => { el.className = 'round-pill pill-waiting'; });
+  document.getElementById('champName').textContent = '???';
+  document.getElementById('champBox').classList.remove('revealed');
+  ['ff-east','ff-south','ff-west','ff-midwest'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.classList.add('empty'); el.textContent = '—'; el.style.opacity = ''; el.dataset.teamId = ''; }
+  });
+});
   </script>
 
 </body>
