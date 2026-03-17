@@ -653,6 +653,7 @@ function buildRegionDOM(region, mirrored) {
 
   const label = document.createElement('div');
   label.className = 'region-label';
+  if (mirrored) label.style.textAlign = 'right';
   label.textContent = `🏀 ${region} Region`;
   wrapper.appendChild(label);
 
@@ -812,9 +813,12 @@ async function runAnimation() {
     const colKey = colKeys[roundIdx];
     const nextColKey = colKeys[roundIdx + 1];
 
-    for (let gameIdx = 0; gameIdx < gamesPerRegion; gameIdx++) {
-      for (const region of REGIONS) {
-        if (cancelled) { isRunning = false; return; }
+    // Animate one full region at a time: East → Midwest → South → West
+    const ANIM_ORDER = ['East', 'Midwest', 'South', 'West'];
+    for (let ri = 0; ri < ANIM_ORDER.length; ri++) {
+      const region = ANIM_ORDER[ri];
+      for (let gameIdx = 0; gameIdx < gamesPerRegion; gameIdx++) {
+        if (cancelled) return;
 
         const winner = state.roundResults[region][roundIdx][gameIdx];
         if (!winner) continue;
@@ -854,6 +858,12 @@ async function runAnimation() {
         }
 
         await delay(stagger);
+      }
+
+      // Brief pause between regions (except after the last one)
+      if (ri < ANIM_ORDER.length - 1) {
+        await delay(500);
+        if (cancelled) return;
       }
     }
 
