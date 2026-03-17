@@ -425,7 +425,7 @@ const PLAY_IN = [
 
 // R1 matchups per region: [higherSeed, lowerSeed] (lower seed number = better team)
 const REGION_MATCHUPS = [
-  [1,16], [2,15], [3,14], [4,13], [5,12], [6,11], [7,10], [8,9]
+  [1,16], [8,9], [5,12], [4,13], [6,11], [3,14], [7,10], [2,15]
 ];
 
 const REGIONS = ['East', 'South', 'West', 'Midwest'];
@@ -768,14 +768,14 @@ async function runAnimation() {
 
   // Update play-in slots in R1
   // Map: play-in ID → {region, matchupIdx (0-based in REGION_MATCHUPS), slot a/b}
-  // REGION_MATCHUPS: [1v16, 2v15, 3v14, 4v13, 5v12, 6v11, 7v10, 8v9]
-  // West 11-seed feeds into 6v11 matchup (index 5), slot b
-  // Midwest 11-seed feeds into 6v11 matchup (index 5), slot b
+  // REGION_MATCHUPS: [1v16, 8v9, 5v12, 4v13, 6v11, 3v14, 7v10, 2v15]
+  // West 11-seed feeds into 6v11 matchup (index 4), slot b
+  // Midwest 11-seed feeds into 6v11 matchup (index 4), slot b
   // Midwest 16-seed feeds into 1v16 matchup (index 0), slot b
   // South 16-seed feeds into 1v16 matchup (index 0), slot b
   const playInSlotMap = {
-    'XW':  { region: 'West',    matchupIdx: 5, slot: 'b' },
-    'XM1': { region: 'Midwest', matchupIdx: 5, slot: 'b' },
+    'XW':  { region: 'West',    matchupIdx: 4, slot: 'b' },
+    'XM1': { region: 'Midwest', matchupIdx: 4, slot: 'b' },
     'XM2': { region: 'Midwest', matchupIdx: 0, slot: 'b' },
     'XS':  { region: 'South',   matchupIdx: 0, slot: 'b' },
   };
