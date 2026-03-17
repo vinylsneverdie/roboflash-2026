@@ -140,6 +140,7 @@
     .bracket-container {
       padding: 20px 16px 40px;
       overflow-x: auto;
+      zoom: 0.7;
     }
     .bracket-wrap {
       display: flex;
@@ -772,16 +773,16 @@ async function runAnimation() {
     }
   }
   state.upsets.filter(u => u.round === 'First Four').forEach(addUpsetToBanner);
-  await delay(300);
+  await delay(1000);
   if (cancelled) { isRunning = false; return; }
   setRoundPill('firstfour', 'done');
 
   // --- ROUNDS 1-4 ---
   const roundConfig = [
-    { key: 'r1',  roundIdx: 0, stagger: 150, endPause: 600 },
-    { key: 'r2',  roundIdx: 1, stagger: 200, endPause: 600 },
-    { key: 's16', roundIdx: 2, stagger: 300, endPause: 800 },
-    { key: 'e8',  roundIdx: 3, stagger: 400, endPause: 800 },
+    { key: 'r1',  roundIdx: 0, stagger: 700,  endPause: 1500 },
+    { key: 'r2',  roundIdx: 1, stagger: 900,  endPause: 2000 },
+    { key: 's16', roundIdx: 2, stagger: 1200, endPause: 2500 },
+    { key: 'e8',  roundIdx: 3, stagger: 1500, endPause: 3000 },
   ];
   const roundNames = ['Round 1', 'Round 2', 'Sweet 16', 'Elite 8'];
   const colKeys    = ['r1', 'r2', 'r3', 'r4'];
@@ -860,7 +861,7 @@ async function runAnimation() {
 
   const [east, south, west, midwest] = REGIONS.map(r => state.roundResults[r][3][0]);
 
-  await delay(600);
+  await delay(1200);
   if (cancelled) { isRunning = false; return; }
 
   const ffEast    = document.getElementById('ff-east');
@@ -869,13 +870,19 @@ async function runAnimation() {
   const ffMidwest = document.getElementById('ff-midwest');
 
   ffEast.classList.remove('empty');    ffEast.textContent    = TEAMS[east].name;    ffEast.dataset.teamId    = east;
+  await delay(600);
+  if (cancelled) { isRunning = false; return; }
   ffSouth.classList.remove('empty');   ffSouth.textContent   = TEAMS[south].name;   ffSouth.dataset.teamId   = south;
+  await delay(600);
+  if (cancelled) { isRunning = false; return; }
   ffWest.classList.remove('empty');    ffWest.textContent    = TEAMS[west].name;     ffWest.dataset.teamId    = west;
+  await delay(600);
+  if (cancelled) { isRunning = false; return; }
   ffMidwest.classList.remove('empty'); ffMidwest.textContent = TEAMS[midwest].name; ffMidwest.dataset.teamId = midwest;
 
   state.upsets.filter(u => u.round === 'Final Four').forEach(addUpsetToBanner);
 
-  await delay(1000);
+  await delay(2500);
   if (cancelled) { isRunning = false; return; }
 
   // Dim Final Four losers
@@ -886,13 +893,13 @@ async function runAnimation() {
     }
   });
 
-  await delay(800);
+  await delay(1500);
   if (cancelled) { isRunning = false; return; }
   setRoundPill('f4', 'done');
 
   // --- CHAMPIONSHIP ---
   setRoundPill('champ', 'active');
-  await delay(800);
+  await delay(2000);
   if (cancelled) { isRunning = false; return; }
 
   document.getElementById('champName').textContent = TEAMS[state.champion].name;
