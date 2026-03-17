@@ -435,10 +435,25 @@ const REGIONS = ['East', 'South', 'West', 'Midwest'];
 // (Exact replication of Excel ROBOFLASH RANDBETWEEN formula)
 // ============================================================
 
+// Exact replication of ROBOFLASH Excel formula (cell AB column):
+// P = MIN(0.999999, IF(gap >= MAX_GAP, 1, (1 - ((MAX_GAP-gap)/MAX_GAP)^EXP) * 0.5 + 0.5))
+// Calibration constants from spreadsheet: $AA$5 = 31, $AB$5 = 2.0185
+const MAX_GAP = 31;
+const WIN_EXP = 2.0185;
+
 function simulateGame(flashA, flashB) {
-  const noiseA = flashA * (1 + (Math.floor(Math.random() * 11) - 5) / 500);
-  const noiseB = flashB * (1 + (Math.floor(Math.random() * 11) - 5) / 500);
-  return noiseA >= noiseB ? 'A' : 'B';
+  const gap = Math.abs(flashA - flashB);
+  const favoredIsA = flashA >= flashB;
+
+  let winProb;
+  if (gap >= MAX_GAP) {
+    winProb = 0.999999;
+  } else {
+    winProb = (1 - Math.pow((MAX_GAP - gap) / MAX_GAP, WIN_EXP)) * 0.5 + 0.5;
+  }
+
+  const favoredWins = Math.random() < winProb;
+  return favoredIsA ? (favoredWins ? 'A' : 'B') : (favoredWins ? 'B' : 'A');
 }
 
 function isUpset(winnerOriginalSeed, loserOriginalSeed) {
