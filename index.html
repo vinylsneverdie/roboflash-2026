@@ -154,21 +154,21 @@
 
     /* === REGION === */
     .region-label {
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.1em;
-      color: var(--muted);
+      color: #94a3b8;
       margin-bottom: 6px;
     }
     .region { display: flex; align-items: stretch; }
 
     /* === ROUND COLUMNS === */
-    .round-col { display: flex; flex-direction: column; min-width: 130px; max-width: 130px; }
+    .round-col { display: flex; flex-direction: column; min-width: 150px; max-width: 150px; }
     .round-col + .round-col { border-left: 1px solid var(--surface-2); }
     .round-hdr {
-      font-size: 9px;
-      color: var(--muted);
+      font-size: 10px;
+      color: #64748b;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       padding: 0 6px 5px;
@@ -183,18 +183,18 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      font-size: 11px;
+      font-size: 13px;
       line-height: 1.3;
-      min-height: 22px;
+      min-height: 26px;
       transition: background 0.2s, border-color 0.2s, color 0.2s;
     }
-    .team .sd { font-size: 9px; color: var(--muted); min-width: 14px; flex-shrink: 0; }
+    .team .sd { font-size: 11px; color: #94a3b8; min-width: 14px; flex-shrink: 0; }
     .team .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .team .fs { font-size: 9px; margin-left: 2px; flex-shrink: 0; }
+    .team .fs { font-size: 11px; margin-left: 2px; flex-shrink: 0; }
 
     .team-empty  { background: var(--surface-0); border-left-color: var(--surface-1); color: var(--surface-2); }
-    .team-pending { background: #0a1525; border-left-color: var(--surface-2); color: var(--subtle); }
-    .team-winner { background: #1e3a5f; border-left-color: var(--blue); color: #e2e8f0; }
+    .team-pending { background: #0a1525; border-left-color: var(--surface-2); color: #cbd5e1; }
+    .team-winner { background: #1e3a5f; border-left-color: var(--blue); color: #ffffff; }
     .team-winner .fs { color: var(--blue); }
     .team-loser  { background: #0a1220; border-left-color: #1a2a3a; color: #1e3050; text-decoration: line-through; }
     .team-upset  { background: #1c1208; border-left-color: var(--amber); color: #fcd34d; }
@@ -800,13 +800,12 @@ async function runAnimation() {
     const nextColKey = colKeys[roundIdx + 1];
 
     for (let gameIdx = 0; gameIdx < gamesPerRegion; gameIdx++) {
-      if (cancelled) { isRunning = false; return; }
-
       for (const region of REGIONS) {
+        if (cancelled) { isRunning = false; return; }
+
         const winner = state.roundResults[region][roundIdx][gameIdx];
         if (!winner) continue;
 
-        // Get the two contestants for this game
         let idA, idB;
         if (roundIdx === 0) {
           const [sA, sB] = REGION_MATCHUPS[gameIdx];
@@ -820,34 +819,29 @@ async function runAnimation() {
         const loser = winner === idA ? idB : idA;
         const roundName = roundNames[roundIdx];
 
-        // Check for upset
         const upsetObj = state.upsets.find(u =>
           u.winner === winner && u.loser === loser && u.round === roundName && u.region === region
         );
         const winnerState = upsetObj ? 'upset' : 'winner';
 
         if (roundIdx === 0) {
-          // Update existing R1 cells — show flash stats (same as initial render)
           updateCell(`cell-${region}-r1-${gameIdx}-a`, idA, idA === winner ? winnerState : 'loser', true);
           updateCell(`cell-${region}-r1-${gameIdx}-b`, idB, idB === winner ? winnerState : 'loser', true);
         } else {
-          // Update current round cells
           updateCell(`cell-${region}-${colKey}-${gameIdx}-a`, idA, idA === winner ? winnerState : 'loser');
           updateCell(`cell-${region}-${colKey}-${gameIdx}-b`, idB, idB === winner ? winnerState : 'loser');
         }
 
         if (upsetObj) addUpsetToBanner(upsetObj);
 
-        // Advance winner to next round slot
         if (roundIdx < 3 && nextColKey) {
           const nextMatchupIdx = Math.floor(gameIdx / 2);
           const nextSlot = gameIdx % 2 === 0 ? 'a' : 'b';
           updateCell(`cell-${region}-${nextColKey}-${nextMatchupIdx}-${nextSlot}`, winner, 'pending');
         }
-      }
 
-      await delay(stagger);
-      if (cancelled) { isRunning = false; return; }
+        await delay(stagger);
+      }
     }
 
     await delay(endPause);
