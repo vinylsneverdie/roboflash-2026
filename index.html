@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ROBOFLASH 2026 — NCAA Tournament Simulator</title>
+  <style>
+    /* === RESET & BASE === */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #080e1a;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 13px;
+      min-height: 100vh;
+    }
+
+    /* === CSS VARIABLES === */
+    :root {
+      --blue: #3b82f6;
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+      --red: #dc2626;
+      --surface-0: #080e1a;
+      --surface-1: #0f172a;
+      --surface-2: #1e293b;
+      --surface-3: #334155;
+      --muted: #475569;
+      --subtle: #64748b;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+
+    /* === HEADER === */
+    .header {
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--surface-2);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+    .logo-blue { color: var(--blue); }
+    .logo-sub {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--subtle);
+      margin-left: 8px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    /* === BUTTONS === */
+    .btn-run {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: white;
+      border: none;
+      padding: 10px 28px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.02em;
+      transition: opacity 0.15s;
+    }
+    .btn-run:hover { opacity: 0.9; }
+    .btn-reset {
+      background: var(--surface-2);
+      color: var(--subtle);
+      border: 1px solid var(--surface-3);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .btn-reset:hover { color: var(--text-dim); }
+
+    /* === PROGRESS BAR === */
+    .progress-bar {
+      background: var(--surface-1);
+      border-bottom: 1px solid var(--surface-2);
+      padding: 8px 24px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .progress-bar.visible { display: flex; }
+    .round-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .pill-done { background: #1e3a5f; color: #60a5fa; }
+    .pill-active { background: #312e81; color: #a5b4fc; animation: pill-pulse 1s infinite; }
+    .pill-waiting { background: var(--surface-2); color: var(--muted); }
+    .pill-arrow { color: var(--surface-3); font-size: 10px; }
+    @keyframes pill-pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+    /* === UPSET BANNER === */
+    .upset-banner {
+      background: linear-gradient(135deg, #7f1d1d, #92400e);
+      border-bottom: 1px solid var(--red);
+      padding: 7px 24px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .upset-banner.visible { display: flex; }
+    .upset-badge {
+      background: var(--red);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .upset-text { white-space: nowrap; }
+
+    /* === BRACKET CONTAINER === */
+    .bracket-container {
+      padding: 20px 16px 40px;
+      overflow-x: auto;
+    }
+    .bracket-wrap {
+      display: flex;
+      gap: 0;
+      min-width: 1100px;
+      align-items: flex-start;
+    }
+
+    /* === HALVES === */
+    .half { display: flex; flex-direction: column; gap: 24px; flex: 1; min-width: 0; }
+
+    /* === REGION === */
+    .region-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .region { display: flex; align-items: stretch; }
+
+    /* === ROUND COLUMNS === */
+    .round-col { display: flex; flex-direction: column; min-width: 130px; max-width: 130px; }
+    .round-col + .round-col { border-left: 1px solid var(--surface-2); }
+    .round-hdr {
+      font-size: 9px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0 6px 5px;
+      white-space: nowrap;
+    }
+    .games { display: flex; flex-direction: column; flex: 1; }
+
+    /* === TEAM CELL === */
+    .team {
+      padding: 4px 6px;
+      border-left: 2px solid transparent;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      line-height: 1.3;
+      min-height: 22px;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .team .sd { font-size: 9px; color: var(--muted); min-width: 14px; flex-shrink: 0; }
+    .team .nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .team .fs { font-size: 9px; margin-left: 2px; flex-shrink: 0; }
+
+    .team-empty  { background: var(--surface-0); border-left-color: var(--surface-1); color: var(--surface-2); }
+    .team-pending { background: #0a1525; border-left-color: var(--surface-2); color: var(--subtle); }
+    .team-winner { background: #1e3a5f; border-left-color: var(--blue); color: #e2e8f0; }
+    .team-winner .fs { color: var(--blue); }
+    .team-loser  { background: #0a1220; border-left-color: #1a2a3a; color: #1e3050; text-decoration: line-through; }
+    .team-upset  { background: #1c1208; border-left-color: var(--amber); color: #fcd34d; }
+    .team-upset .fs { color: var(--amber); }
+    .team-animating { background: #1a1840; border-left-color: var(--indigo); color: #c7d2fe; animation: cell-pulse 0.8s infinite; }
+    @keyframes cell-pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+    .matchup-sep { height: 4px; background: var(--surface-0); }
+    .round-spacer { flex: 1; }
+
+    /* === CENTER COLUMN === */
+    .center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 180px;
+      max-width: 180px;
+      padding: 0 12px;
+    }
+    .ff-label {
+      font-size: 9px;
+      color: var(--indigo);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .ff-team {
+      background: #1e1b4b;
+      border: 1px solid #3730a3;
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 11px;
+      color: #c7d2fe;
+      margin-bottom: 6px;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .ff-team.empty { background: #0f0e1f; border-color: #1e1b4b; color: #1e1b3a; }
+    .champ-box {
+      margin: 10px 0;
+      background: linear-gradient(135deg, #1e1b4b, #172554);
+      border: 2px solid var(--indigo);
+      border-radius: 10px;
+      padding: 14px;
+      text-align: center;
+      width: 100%;
+      transition: box-shadow 0.4s;
+    }
+    .champ-box.revealed { box-shadow: 0 0 32px rgba(99,102,241,0.4); }
+    .champ-trophy { font-size: 28px; display: block; margin-bottom: 4px; }
+    .champ-label { font-size: 9px; color: var(--indigo); text-transform: uppercase; letter-spacing: 0.1em; }
+    .champ-name { font-size: 14px; font-weight: 700; color: #a5b4fc; margin-top: 4px; min-height: 20px; }
+
+    /* Right half: columns reverse via rtl, but text/cells stay ltr */
+    #half-right .region-label,
+    #half-right .round-hdr,
+    #half-right .team { direction: ltr; }
+
+    /* === LEGEND === */
+    .legend {
+      display: flex;
+      gap: 16px;
+      padding: 10px 24px;
+      border-top: 1px solid var(--surface-2);
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--subtle); }
+    .ld { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <span class="logo">ROBO<span class="logo-blue">FLASH</span></span>
+      <span class="logo-sub">2026 NCAA Tournament</span>
+    </div>
+    <div class="header-actions">
+      <button class="btn-reset" id="btnReset">↺ Reset</button>
+      <button class="btn-run" id="btnRun">⚡ Run Simulation</button>
+    </div>
+  </header>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar" id="progressBar">
+    <span class="round-pill pill-waiting" data-round="firstfour">First Four</span>
+    <span class="pill-arrow">›</span>
+    <span class="round-pill pill-waiting" data-round="r1">Round 1</span>
+    <span class="pill-arrow">›</span>
+    <span class="round-pill pill-waiting" data-round="r2">Round 2</span>
+    <span class="pill-arrow">›</span>
+    <span class="round-pill pill-waiting" data-round="s16">Sweet 16</span>
+    <span class="pill-arrow">›</span>
+    <span class="round-pill pill-waiting" data-round="e8">Elite 8</span>
+    <span class="pill-arrow">›</span>
+    <span class="round-pill pill-waiting" data-round="f4">Final Four</span>
+    <span class="pill-arrow">›</span>
+    <span class="round-pill pill-waiting" data-round="champ">Champion</span>
+  </div>
+
+  <!-- UPSET BANNER -->
+  <div class="upset-banner" id="upsetBanner"></div>
+
+  <!-- BRACKET -->
+  <div class="bracket-container">
+    <div class="bracket-wrap" id="bracketWrap">
+      <!-- Rendered by JS -->
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="legend-item"><div class="ld" style="background:#3b82f6"></div>Winner</div>
+    <div class="legend-item"><div class="ld" style="background:#f59e0b"></div>Upset 🔥</div>
+    <div class="legend-item"><div class="ld" style="background:#6366f1"></div>Simulating…</div>
+    <div class="legend-item"><div class="ld" style="background:#334155"></div>Pending</div>
+  </div>
+
+  <div style="text-align:center;padding:12px;font-size:10px;color:#334155;">
+    ROBOFLASH 2026 • Simulation engine based on FLASH STAT ratings • Results are probabilistic
+  </div>
+
+  <script>
+    // DATA, ENGINE, AND LOGIC ADDED IN SUBSEQUENT TASKS
+  </script>
+
+</body>
+</html>
