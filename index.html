@@ -257,11 +257,6 @@
     .champ-label { font-size: 9px; color: var(--indigo); text-transform: uppercase; letter-spacing: 0.1em; }
     .champ-name { font-size: 14px; font-weight: 700; color: #a5b4fc; margin-top: 4px; min-height: 20px; }
 
-    /* Right half: columns reverse via rtl, but text/cells stay ltr */
-    #half-right .region-label,
-    #half-right .round-hdr,
-    #half-right .team { direction: ltr; }
-
     /* === LEGEND === */
     .legend {
       display: flex;
@@ -635,7 +630,6 @@ function buildRegionDOM(region, mirrored) {
 
   const label = document.createElement('div');
   label.className = 'region-label';
-  if (mirrored) label.style.direction = 'ltr';
   label.textContent = `🏀 ${region} Region`;
   wrapper.appendChild(label);
 
@@ -724,7 +718,6 @@ function buildBracketDOM() {
   const rightHalf = document.createElement('div');
   rightHalf.className = 'half';
   rightHalf.id = 'half-right';
-  rightHalf.style.direction = 'rtl';
   rightHalf.appendChild(buildRegionDOM('South', true));
   rightHalf.appendChild(buildRegionDOM('West',  true));
   wrap.appendChild(rightHalf);
