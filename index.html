@@ -250,6 +250,7 @@
       justify-content: center;
     }
     .ff-team.empty { background: #0f0e1f; border-color: #1e1b4b; color: #1e1b3a; }
+    .ff-team.ff-playing { border-color: #a78bfa; box-shadow: 0 0 10px rgba(167,139,250,0.4); color: #ffffff; }
     .champ-box {
       margin: 10px 0;
       background: linear-gradient(135deg, #1e1b4b, #172554);
@@ -537,28 +538,30 @@ function simRegionRound(region, roundIndex) {
 }
 
 function simFinalFour() {
-  const [east, south, west, midwest] = REGIONS.map(r => {
-    const rounds = state.roundResults[r];
-    return rounds[rounds.length - 1][0];
-  });
-  state.finalFour = [east, south, west, midwest];
+  const [east, midwest, west, south] = ['East','Midwest','West','South'].map(r =>
+    state.roundResults[r][3][0]
+  );
+  state.finalFour = [east, midwest, west, south];
 
-  const r1 = simulateGame(TEAMS[east].flash, TEAMS[west].flash);
-  const s1winner = r1 === 'A' ? east : west;
-  const s1loser  = r1 === 'A' ? west : east;
+  // Semi 1: East vs Midwest (both from left half of bracket)
+  const r1 = simulateGame(TEAMS[east].flash, TEAMS[midwest].flash);
+  const s1winner = r1 === 'A' ? east : midwest;
+  const s1loser  = r1 === 'A' ? midwest : east;
   if (isUpset(TEAMS[s1winner].originalSeed, TEAMS[s1loser].originalSeed)) {
-    state.upsets.push({ winner: s1winner, loser: s1loser, round: 'Final Four', region: 'East/West' });
+    state.upsets.push({ winner: s1winner, loser: s1loser, round: 'Final Four', region: 'East/Midwest' });
   }
 
-  const r2 = simulateGame(TEAMS[south].flash, TEAMS[midwest].flash);
-  const s2winner = r2 === 'A' ? south : midwest;
-  const s2loser  = r2 === 'A' ? midwest : south;
+  // Semi 2: West vs South (both from right half of bracket)
+  const r2 = simulateGame(TEAMS[west].flash, TEAMS[south].flash);
+  const s2winner = r2 === 'A' ? west : south;
+  const s2loser  = r2 === 'A' ? south : west;
   if (isUpset(TEAMS[s2winner].originalSeed, TEAMS[s2loser].originalSeed)) {
-    state.upsets.push({ winner: s2winner, loser: s2loser, round: 'Final Four', region: 'South/Midwest' });
+    state.upsets.push({ winner: s2winner, loser: s2loser, round: 'Final Four', region: 'West/South' });
   }
 
   state.finalFourResults = [s1winner, s2winner];
 
+  // Championship
   const cr = simulateGame(TEAMS[s1winner].flash, TEAMS[s2winner].flash);
   state.champion = cr === 'A' ? s1winner : s2winner;
   const champLoser = cr === 'A' ? s2winner : s1winner;
@@ -876,48 +879,88 @@ async function runAnimation() {
   setRoundPill('f4', 'active');
   simFinalFour();
 
-  const [east, south, west, midwest] = REGIONS.map(r => state.roundResults[r][3][0]);
+  // Left-half winners (East + Midwest) go in the two slots ABOVE the champ box
+  // Right-half winners (West + South) go in the two slots BELOW the champ box
+  const east    = state.roundResults['East'][3][0];
+  const midwest = state.roundResults['Midwest'][3][0];
+  const west    = state.roundResults['West'][3][0];
+  const south   = state.roundResults['South'][3][0];
 
   await delay(1200);
   if (cancelled) { isRunning = false; return; }
 
-  const ffEast    = document.getElementById('ff-east');
-  const ffSouth   = document.getElementById('ff-south');
-  const ffWest    = document.getElementById('ff-west');
-  const ffMidwest = document.getElementById('ff-midwest');
+  const ffEast    = document.getElementById('ff-east');    // above champ: East winner
+  const ffSouth   = document.getElementById('ff-south');   // above champ: Midwest winner
+  const ffWest    = document.getElementById('ff-west');    // below champ: West winner
+  const ffMidwest = document.getElementById('ff-midwest'); // below champ: South winner
 
+  // Populate all four Final Four slots one by one
   ffEast.classList.remove('empty');    ffEast.textContent    = TEAMS[east].name;    ffEast.dataset.teamId    = east;
-  await delay(600);
-  if (cancelled) { isRunning = false; return; }
-  ffSouth.classList.remove('empty');   ffSouth.textContent   = TEAMS[south].name;   ffSouth.dataset.teamId   = south;
-  await delay(600);
-  if (cancelled) { isRunning = false; return; }
-  ffWest.classList.remove('empty');    ffWest.textContent    = TEAMS[west].name;     ffWest.dataset.teamId    = west;
-  await delay(600);
-  if (cancelled) { isRunning = false; return; }
-  ffMidwest.classList.remove('empty'); ffMidwest.textContent = TEAMS[midwest].name; ffMidwest.dataset.teamId = midwest;
+  await delay(600); if (cancelled) { isRunning = false; return; }
+  ffSouth.classList.remove('empty');   ffSouth.textContent   = TEAMS[midwest].name; ffSouth.dataset.teamId   = midwest;
+  await delay(600); if (cancelled) { isRunning = false; return; }
+  ffWest.classList.remove('empty');    ffWest.textContent    = TEAMS[west].name;    ffWest.dataset.teamId    = west;
+  await delay(600); if (cancelled) { isRunning = false; return; }
+  ffMidwest.classList.remove('empty'); ffMidwest.textContent = TEAMS[south].name;   ffMidwest.dataset.teamId = south;
 
   state.upsets.filter(u => u.round === 'Final Four').forEach(addUpsetToBanner);
 
-  await delay(2500);
-  if (cancelled) { isRunning = false; return; }
+  await delay(1200); if (cancelled) { isRunning = false; return; }
 
-  // Dim Final Four losers
+  // ---- SEMIFINAL 1: East vs Midwest (top two slots) ----
+  document.getElementById('champName').textContent = 'Semifinal 1';
+  ffEast.classList.add('ff-playing');
+  ffSouth.classList.add('ff-playing');
+  ffWest.style.opacity    = '0.25';
+  ffMidwest.style.opacity = '0.25';
+
+  await delay(1200); if (cancelled) { isRunning = false; return; }
+
+  // Resolve: dim the semi-1 loser
+  ffEast.classList.remove('ff-playing');
+  ffSouth.classList.remove('ff-playing');
   const [semi1, semi2] = state.finalFourResults;
+  if (ffEast.dataset.teamId  !== semi1) ffEast.style.opacity  = '0.25';
+  if (ffSouth.dataset.teamId !== semi1) ffSouth.style.opacity = '0.25';
+
+  await delay(800); if (cancelled) { isRunning = false; return; }
+
+  // Restore bottom pair
+  ffWest.style.opacity    = '';
+  ffMidwest.style.opacity = '';
+
+  await delay(400); if (cancelled) { isRunning = false; return; }
+
+  // ---- SEMIFINAL 2: West vs South (bottom two slots) ----
+  document.getElementById('champName').textContent = 'Semifinal 2';
+  ffWest.classList.add('ff-playing');
+  ffMidwest.classList.add('ff-playing');
+  // Dim the semi-1 finalists (they wait)
+  if (ffEast.style.opacity  !== '0.25') ffEast.style.opacity  = '0.25';
+  if (ffSouth.style.opacity !== '0.25') ffSouth.style.opacity = '0.25';
+
+  await delay(1200); if (cancelled) { isRunning = false; return; }
+
+  // Resolve: dim the semi-2 loser
+  ffWest.classList.remove('ff-playing');
+  ffMidwest.classList.remove('ff-playing');
+  if (ffWest.dataset.teamId    !== semi2) ffWest.style.opacity    = '0.25';
+  if (ffMidwest.dataset.teamId !== semi2) ffMidwest.style.opacity = '0.25';
+
+  await delay(800); if (cancelled) { isRunning = false; return; }
+
+  // Restore the two championship finalists to full opacity
   [ffEast, ffSouth, ffWest, ffMidwest].forEach(el => {
-    if (el.dataset.teamId !== semi1 && el.dataset.teamId !== semi2) {
-      el.style.opacity = '0.3';
-    }
+    if (el.dataset.teamId === semi1 || el.dataset.teamId === semi2) el.style.opacity = '';
   });
 
-  await delay(1500);
-  if (cancelled) { isRunning = false; return; }
+  await delay(600); if (cancelled) { isRunning = false; return; }
   setRoundPill('f4', 'done');
 
-  // --- CHAMPIONSHIP ---
+  // ---- CHAMPIONSHIP ----
   setRoundPill('champ', 'active');
-  await delay(2000);
-  if (cancelled) { isRunning = false; return; }
+  document.getElementById('champName').textContent = '...';
+  await delay(2000); if (cancelled) { isRunning = false; return; }
 
   document.getElementById('champName').textContent = TEAMS[state.champion].name;
   document.getElementById('champBox').classList.add('revealed');
@@ -951,7 +994,7 @@ document.getElementById('btnReset').addEventListener('click', () => {
   document.getElementById('champBox').classList.remove('revealed');
   ['ff-east','ff-south','ff-west','ff-midwest'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) { el.classList.add('empty'); el.textContent = '—'; el.style.opacity = ''; el.dataset.teamId = ''; }
+    if (el) { el.classList.add('empty'); el.classList.remove('ff-playing'); el.textContent = '—'; el.style.opacity = ''; el.dataset.teamId = ''; }
   });
 });
   </script>
