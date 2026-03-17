@@ -203,6 +203,13 @@
     @keyframes cell-pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
 
     .matchup-sep { height: 4px; background: var(--surface-0); }
+    .matchup-slot {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
     .round-spacer { flex: 1; }
 
     /* === CENTER COLUMN === */
@@ -639,60 +646,51 @@ function buildRegionDOM(region, mirrored) {
   regionDiv.id = `region-${region}`;
   if (mirrored) regionDiv.style.flexDirection = 'row-reverse';
 
-  // R1 column: 8 matchups with FLASH stats shown
-  const r1Col = document.createElement('div');
-  r1Col.className = 'round-col';
-  r1Col.id = `col-${region}-r1`;
-  const r1Hdr = document.createElement('div');
-  r1Hdr.className = 'round-hdr';
-  r1Hdr.textContent = 'Round 1';
-  r1Col.appendChild(r1Hdr);
-  const r1Games = document.createElement('div');
-  r1Games.className = 'games';
+  const roundLabels = ['Round 1', 'Round 2', 'Sweet 16', 'Elite 8'];
+  const gameCounts  = [8, 4, 2, 1];
 
-  REGION_MATCHUPS.forEach(([seedA, seedB], i) => {
-    if (i > 0) r1Games.appendChild(makeSep());
-    const idA = getTeamBySeed(region, seedA, state.playInResults);
-    const idB = getTeamBySeed(region, seedB, state.playInResults);
-    const ca = makeTeamCell(idA, 'pending', true);
-    ca.id = `cell-${region}-r1-${i}-a`;
-    r1Games.appendChild(ca);
-    const cb = makeTeamCell(idB, idB ? 'pending' : 'empty', true);
-    cb.id = `cell-${region}-r1-${i}-b`;
-    r1Games.appendChild(cb);
-  });
+  roundLabels.forEach((roundLabel, roundIdx) => {
+    const colKey = `r${roundIdx + 1}`;
+    const gamesCount = gameCounts[roundIdx];
+    const showFlash  = roundIdx === 0;
 
-  r1Col.appendChild(r1Games);
-  regionDiv.appendChild(r1Col);
-
-  // R2 through E8: empty slots
-  const roundLabels = ['Round 2', 'Sweet 16', 'Elite 8'];
-  [1, 2, 3].forEach((ri) => {
-    const gamesCount = [4, 2, 1][ri - 1];
-    const colKey = `r${ri + 1}`;
     const col = document.createElement('div');
     col.className = 'round-col';
     col.id = `col-${region}-${colKey}`;
+
     const hdr = document.createElement('div');
     hdr.className = 'round-hdr';
-    hdr.textContent = roundLabels[ri - 1];
+    hdr.textContent = roundLabel;
     col.appendChild(hdr);
-    const games = document.createElement('div');
-    games.className = 'games';
+
+    const gamesDiv = document.createElement('div');
+    gamesDiv.className = 'games';
 
     for (let i = 0; i < gamesCount; i++) {
-      const spacerTop = document.createElement('div');
-      spacerTop.style.flex = '1'; // distribute matchups evenly vertically
-      games.appendChild(spacerTop);
-      if (i > 0) games.appendChild(makeSep());
-      const ca = makeTeamCell(null, 'empty', false);
+      if (i > 0) gamesDiv.appendChild(makeSep());
+
+      const slot = document.createElement('div');
+      slot.className = 'matchup-slot';
+
+      let idA = null, idB = null;
+      if (roundIdx === 0) {
+        const [seedA, seedB] = REGION_MATCHUPS[i];
+        idA = getTeamBySeed(region, seedA, state.playInResults);
+        idB = getTeamBySeed(region, seedB, state.playInResults);
+      }
+
+      const ca = makeTeamCell(idA, idA ? 'pending' : 'empty', showFlash);
       ca.id = `cell-${region}-${colKey}-${i}-a`;
-      games.appendChild(ca);
-      const cb = makeTeamCell(null, 'empty', false);
+      slot.appendChild(ca);
+
+      const cb = makeTeamCell(idB, idB ? 'pending' : 'empty', showFlash);
       cb.id = `cell-${region}-${colKey}-${i}-b`;
-      games.appendChild(cb);
+      slot.appendChild(cb);
+
+      gamesDiv.appendChild(slot);
     }
-    col.appendChild(games);
+
+    col.appendChild(gamesDiv);
     regionDiv.appendChild(col);
   });
 
